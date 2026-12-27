@@ -1,0 +1,30 @@
+# ZooLink MCP Template (for LLMs / AI agents)
+
+> Zero-dependency Node.js (>=18) MCP connector template compatible with Zool-AI.
+> JSON-RPC 2.0 over stdio or HTTP POST /mcp. Bearer auth + per-tool scopes.
+
+## Key facts
+- Entry point: src/server.mjs (the entire server, no dependencies, no npm install)
+- Run stdio: node src/server.mjs
+- Run HTTP: node src/server.mjs --http 8787  (POST /mcp, GET /health, GET /.well-known/zoolink.json)
+- Test: npm test  (spawns stdio JSON-RPC + HTTP mock, asserts auth/scope behaviour)
+- Manifest: zoolink.json (name, bilingual description, auth, permissions, tools)
+- Env: ZOOLINK_TOKEN (Bearer, required in production, never commit), ZOOLINK_SCOPES=read|read,write (default read), PORT
+
+## MCP methods supported
+initialize, ping, tools/list, tools/call, resources/list, resources/read, prompts/list, prompts/get
+
+## Example tools (name [scope])
+echo [read], get_time [read], calculator [read], search_notes [read], create_note [write]
+Resource: zoolink://about. Prompt: summarize_notes.
+
+## How an agent should extend this template
+1. Edit the TOOLS array in src/server.mjs: { name, description (ar/en), scope, inputSchema, run(args) }.
+2. Keep default scopes read-only; require "write" for any mutating tool.
+3. Validate all inputs inside run(); throw Error with a clear message on bad input.
+4. Never hardcode tokens/keys; read secrets from environment variables only.
+5. Update zoolink.json and README tool tables to match; extend test/smoke.mjs; run npm test.
+
+## Docs
+- README.md (Arabic + English)
+- docs/LLMS.md (detailed agent guidance)
